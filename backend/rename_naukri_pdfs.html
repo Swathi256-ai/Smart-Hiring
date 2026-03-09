@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rename Naukri PDFs</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; }
+    .hidden { display: none; }
+    #status { margin-top: 1rem; color: #0a0; }
+    #error { margin-top: 1rem; color: #c00; }
+  </style>
+</head>
+<body>
+  <h1>Rename Naukri PDFs</h1>
+
+  <form id="upload-form">
+    <input type="file" name="files" id="files" accept="application/pdf" multiple />
+    <button type="submit">Upload PDFs</button>
+  </form>
+
+  <button id="rename-btn" class="hidden">Run rename</button>
+
+  <div id="status"></div>
+  <div id="error"></div>
+
+  <script>
+    const uploadForm = document.getElementById('upload-form');
+    const renameBtn = document.getElementById('rename-btn');
+    const statusEl = document.getElementById('status');
+    const errorEl = document.getElementById('error');
+
+    // Point this to your running backend (Flask/FastAPI/etc.)
+    const API_BASE = 'http://localhost:5000';
+
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusEl.textContent = '';
+      errorEl.textContent = '';
+
+      const filesInput = document.getElementById('files');
+      if (!filesInput.files.length) {
+        errorEl.textContent = 'Please choose at least one PDF.';
+        return;
+      }
+
+      const data = new FormData();
+      for (const file of filesInput.files) data.append('files', file);
+
+      try {
+        const res = await fetch(`${API_BASE}/upload`, { method: 'POST', body: data });
+        if (!res.ok) throw new Error(await res.text());
+        statusEl.textContent = 'Upload successful. You can now run rename.';
+        renameBtn.classList.remove('hidden');
+      } catch (err) {
+        errorEl.textContent = err.message || 'Upload failed.';
+      }
+    });
+
+    renameBtn.addEventListener('click', async () => {
+      statusEl.textContent = '';
+      errorEl.textContent = '';
+      renameBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE}/rename-naukri-pdfs`, { method: 'POST' });
+        if (!res.ok) throw new Error(await res.text());
+        statusEl.textContent = 'Rename job finished.';
+      } catch (err) {
+        errorEl.textContent = err.message || 'Rename failed.';
+      } finally {
+        renameBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+
