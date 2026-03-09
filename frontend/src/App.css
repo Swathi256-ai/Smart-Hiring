@@ -1,0 +1,19 @@
+.app {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.error-message {
+  margin-top: 2rem;
+  padding: 1rem;
+  background: rgba(255, 0, 0, 0.1);
+  border: 2px solid #ff4444;
+  border-radius: 8px;
+  color: #ff4444;
+  text-align: center;
+}
+
+.error-message p {
+  font-weight: 500;
+}
+
